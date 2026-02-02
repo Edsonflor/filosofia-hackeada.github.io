@@ -1,0 +1,1436 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FILOSOFIA HACKEADA</title>
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #0a0a0a;
+            color: #fff;
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+
+        /* TELA DE ENTRADA */
+        .intro-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #000;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            cursor: pointer;
+            transition: opacity 0.8s ease, visibility 0.8s ease;
+        }
+
+        .intro-screen.hidden {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+
+        .intro-screen h1 {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: clamp(3rem, 12vw, 8rem);
+            letter-spacing: 0.3em;
+            animation: glitch 2s infinite;
+            text-shadow: 0 0 50px rgba(255, 0, 0, 0.5);
+        }
+
+        .intro-screen p {
+            font-size: 1.2rem;
+            opacity: 0.5;
+            margin-top: 2rem;
+            animation: pulse 2s infinite;
+        }
+
+        .intro-screen .enter-hint {
+            position: absolute;
+            bottom: 10%;
+            font-size: 0.9rem;
+            opacity: 0.3;
+            animation: fadeInUp 1s ease 1s both;
+        }
+
+        @keyframes glitch {
+            0%, 90%, 100% { transform: translate(0); }
+            92% { transform: translate(-5px, 2px); }
+            94% { transform: translate(5px, -2px); }
+            96% { transform: translate(-3px, -1px); }
+            98% { transform: translate(3px, 1px); }
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 0.5; }
+            50% { opacity: 1; }
+        }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 0.3; transform: translateY(0); }
+        }
+
+        /* CONTAINER PRINCIPAL */
+        .presentation {
+            display: none;
+            min-height: 100vh;
+        }
+
+        .presentation.active {
+            display: block;
+        }
+
+        /* SLIDES */
+        .slide {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 2rem;
+            text-align: center;
+            position: relative;
+            opacity: 0;
+            transform: translateY(50px);
+            transition: all 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .slide.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .slide h2 {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: clamp(2.5rem, 8vw, 6rem);
+            letter-spacing: 0.1em;
+            line-height: 1.1;
+            margin-bottom: 1.5rem;
+        }
+
+        .slide p {
+            font-size: clamp(1rem, 3vw, 1.5rem);
+            font-weight: 300;
+            max-width: 800px;
+            line-height: 1.8;
+            opacity: 0.8;
+        }
+
+        /* CORES ESPECIAIS */
+        .highlight-red { color: #ff3333; }
+        .highlight-blue { color: #00d4ff; }
+        .highlight-yellow { color: #ffd700; }
+        .highlight-green { color: #00ff88; }
+
+        /* SLIDE COM VÍDEO */
+        .video-container {
+            width: 100%;
+            max-width: 900px;
+            aspect-ratio: 16/9;
+            background: #111;
+            border-radius: 12px;
+            overflow: hidden;
+            position: relative;
+            margin: 2rem 0;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+        }
+
+        .video-container iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+
+        .video-placeholder {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(135deg, #1a1a2e 0%, #0a0a0a 100%);
+        }
+
+        .video-placeholder i {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+            opacity: 0.5;
+        }
+
+        /* CONTADOR DE SEMANAS */
+        .weeks-counter {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            border-radius: 20px;
+            padding: 3rem;
+            margin: 2rem 0;
+            max-width: 500px;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .weeks-counter .number {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: clamp(4rem, 15vw, 10rem);
+            color: #ff3333;
+            line-height: 1;
+            text-shadow: 0 0 50px rgba(255, 51, 51, 0.5);
+        }
+
+        .weeks-counter .label {
+            font-size: 1.2rem;
+            opacity: 0.7;
+            margin-top: 1rem;
+        }
+
+        .weeks-counter input {
+            background: rgba(255,255,255,0.1);
+            border: 1px solid rgba(255,255,255,0.2);
+            border-radius: 10px;
+            padding: 1rem;
+            font-size: 1.5rem;
+            color: #fff;
+            width: 120px;
+            text-align: center;
+            margin: 1rem 0;
+        }
+
+        .weeks-counter button {
+            background: #ff3333;
+            color: #fff;
+            border: none;
+            padding: 0.8rem 2rem;
+            border-radius: 8px;
+            font-size: 1rem;
+            cursor: pointer;
+            margin-top: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .weeks-counter button:hover {
+            background: #ff5555;
+            transform: scale(1.05);
+        }
+
+        /* ENQUETE */
+        .poll-container {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            max-width: 600px;
+            width: 100%;
+            margin: 2rem 0;
+        }
+
+        .poll-option {
+            background: rgba(255,255,255,0.05);
+            border: 2px solid rgba(255,255,255,0.1);
+            border-radius: 12px;
+            padding: 1.5rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .poll-option:hover {
+            border-color: #00d4ff;
+            background: rgba(0, 212, 255, 0.1);
+            transform: translateX(10px);
+        }
+
+        .poll-option.selected {
+            border-color: #00ff88;
+            background: rgba(0, 255, 136, 0.15);
+        }
+
+        .poll-option .bar {
+            position: absolute;
+            left: 0;
+            top: 0;
+            height: 100%;
+            background: rgba(0, 255, 136, 0.2);
+            width: 0;
+            transition: width 1s ease;
+        }
+
+        .poll-option span {
+            position: relative;
+            z-index: 1;
+            font-size: 1.1rem;
+        }
+
+        .poll-option .percentage {
+            position: absolute;
+            right: 1.5rem;
+            top: 50%;
+            transform: translateY(-50%);
+            font-weight: 700;
+            opacity: 0;
+            transition: opacity 0.5s ease;
+        }
+
+        .poll-option.revealed .percentage {
+            opacity: 1;
+        }
+
+        /* CARDS CLICÁVEIS */
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+            max-width: 1000px;
+            width: 100%;
+            margin: 2rem 0;
+        }
+
+        .card {
+            background: linear-gradient(145deg, #1a1a2e 0%, #0f0f1a 100%);
+            border-radius: 16px;
+            padding: 2rem;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            border: 1px solid rgba(255,255,255,0.05);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background: linear-gradient(90deg, #ff3333, #00d4ff);
+            transform: scaleX(0);
+            transition: transform 0.4s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+            border-color: rgba(255,255,255,0.1);
+        }
+
+        .card:hover::before {
+            transform: scaleX(1);
+        }
+
+        .card .icon {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .card h3 {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 1.8rem;
+            margin-bottom: 0.5rem;
+            letter-spacing: 0.05em;
+        }
+
+        .card p {
+            font-size: 0.95rem;
+            opacity: 0.7;
+            line-height: 1.6;
+        }
+
+        .card .reveal-text {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.5s ease, opacity 0.5s ease;
+            opacity: 0;
+            margin-top: 1rem;
+            padding-top: 1rem;
+            border-top: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .card.expanded .reveal-text {
+            max-height: 200px;
+            opacity: 1;
+        }
+
+        /* PERGUNTAS ESCONDIDAS */
+        .hidden-questions {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            max-width: 1000px;
+            width: 100%;
+            margin: 2rem 0;
+        }
+
+        .question-card {
+            background: linear-gradient(145deg, #1e1e3f 0%, #0a0a1a 100%);
+            border-radius: 16px;
+            padding: 2rem;
+            cursor: pointer;
+            transition: all 0.5s ease;
+            border: 2px solid transparent;
+            position: relative;
+            min-height: 200px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .question-card .front {
+            transition: all 0.3s ease;
+        }
+
+        .question-card .back {
+            position: absolute;
+            opacity: 0;
+            transform: scale(0.8);
+            transition: all 0.3s ease;
+            text-align: center;
+            padding: 1.5rem;
+        }
+
+        .question-card.flipped {
+            border-color: #ffd700;
+            background: linear-gradient(145deg, #2a2a0a 0%, #1a1a00 100%);
+        }
+
+        .question-card.flipped .front {
+            opacity: 0;
+            transform: scale(0.8);
+        }
+
+        .question-card.flipped .back {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        .question-card .emoji {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+
+        .question-card h4 {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .question-card .back p {
+            color: #ffd700;
+            font-size: 1.1rem;
+            font-weight: 600;
+            line-height: 1.6;
+        }
+
+        /* PACTO */
+        .pact-container {
+            max-width: 800px;
+            width: 100%;
+        }
+
+        .pact-section {
+            margin: 2rem 0;
+            padding: 2rem;
+            border-radius: 16px;
+            transition: all 0.5s ease;
+        }
+
+        .pact-section.nao {
+            background: rgba(255, 51, 51, 0.1);
+            border: 1px solid rgba(255, 51, 51, 0.3);
+        }
+
+        .pact-section.sim {
+            background: rgba(0, 255, 136, 0.1);
+            border: 1px solid rgba(0, 255, 136, 0.3);
+        }
+
+        .pact-section h3 {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 2rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .pact-section.nao h3 { color: #ff3333; }
+        .pact-section.sim h3 { color: #00ff88; }
+
+        .pact-section ul {
+            list-style: none;
+            text-align: left;
+        }
+
+        .pact-section li {
+            padding: 0.8rem 0;
+            padding-left: 2rem;
+            position: relative;
+            font-size: 1.1rem;
+            opacity: 0;
+            transform: translateX(-20px);
+            transition: all 0.4s ease;
+        }
+
+        .pact-section li.visible {
+            opacity: 0.9;
+            transform: translateX(0);
+        }
+
+        .pact-section li::before {
+            position: absolute;
+            left: 0;
+            font-size: 1.2rem;
+        }
+
+        .pact-section.nao li::before { content: '✕'; color: #ff3333; }
+        .pact-section.sim li::before { content: '✓'; color: #00ff88; }
+
+        /* MISSÃO */
+        .mission-box {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            border: 2px solid #00d4ff;
+            border-radius: 20px;
+            padding: 3rem;
+            max-width: 700px;
+            margin: 2rem 0;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .mission-box::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(0, 212, 255, 0.1) 0%, transparent 70%);
+            animation: rotate 10s linear infinite;
+        }
+
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .mission-box h3 {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 2rem;
+            color: #00d4ff;
+            margin-bottom: 1.5rem;
+            position: relative;
+        }
+
+        .mission-box p {
+            font-size: 1.2rem;
+            line-height: 1.8;
+            position: relative;
+        }
+
+        /* BOTÃO FINAL */
+        .final-button {
+            background: linear-gradient(135deg, #ff3333 0%, #cc0000 100%);
+            color: #fff;
+            border: none;
+            padding: 1.5rem 4rem;
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 1.8rem;
+            letter-spacing: 0.1em;
+            border-radius: 50px;
+            cursor: pointer;
+            margin-top: 2rem;
+            transition: all 0.4s ease;
+            box-shadow: 0 10px 30px rgba(255, 51, 51, 0.3);
+        }
+
+        .final-button:hover {
+            transform: scale(1.1);
+            box-shadow: 0 15px 40px rgba(255, 51, 51, 0.5);
+        }
+
+        /* NAVEGAÇÃO */
+        .nav-dots {
+            position: fixed;
+            right: 2rem;
+            top: 50%;
+            transform: translateY(-50%);
+            display: flex;
+            flex-direction: column;
+            gap: 0.8rem;
+            z-index: 100;
+        }
+
+        .nav-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.2);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .nav-dot:hover {
+            background: rgba(255,255,255,0.5);
+            transform: scale(1.3);
+        }
+
+        .nav-dot.active {
+            background: #fff;
+            box-shadow: 0 0 15px rgba(255,255,255,0.5);
+        }
+
+        /* PROGRESS BAR */
+        .progress-bar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 3px;
+            background: linear-gradient(90deg, #ff3333, #00d4ff, #00ff88);
+            width: 0%;
+            z-index: 1000;
+            transition: width 0.3s ease;
+        }
+
+        /* INSTRUÇÃO DE SCROLL */
+        .scroll-hint {
+            position: fixed;
+            bottom: 2rem;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            opacity: 0.5;
+            animation: bounce 2s infinite;
+            z-index: 100;
+        }
+
+        .scroll-hint span {
+            font-size: 0.8rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .scroll-hint .arrow {
+            width: 20px;
+            height: 20px;
+            border-right: 2px solid #fff;
+            border-bottom: 2px solid #fff;
+            transform: rotate(45deg);
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateX(-50%) translateY(0); }
+            50% { transform: translateX(-50%) translateY(10px); }
+        }
+
+        /* EFEITOS ESPECIAIS */
+        .typing-text {
+            overflow: hidden;
+            border-right: 3px solid #fff;
+            white-space: nowrap;
+            animation: typing 3s steps(40) forwards, blink 0.8s infinite;
+            max-width: fit-content;
+            margin: 0 auto;
+        }
+
+        @keyframes typing {
+            from { width: 0; }
+            to { width: 100%; }
+        }
+
+        @keyframes blink {
+            0%, 100% { border-color: transparent; }
+            50% { border-color: #fff; }
+        }
+
+        .shake {
+            animation: shake 0.5s ease-in-out;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+
+        /* RESPONSIVIDADE */
+        @media (max-width: 768px) {
+            .nav-dots {
+                right: 1rem;
+            }
+
+            .nav-dot {
+                width: 8px;
+                height: 8px;
+            }
+
+            .slide {
+                padding: 1.5rem;
+            }
+
+            .cards-grid, .hidden-questions {
+                grid-template-columns: 1fr;
+            }
+
+            .weeks-counter {
+                padding: 2rem;
+            }
+
+            .mission-box, .pact-section {
+                padding: 1.5rem;
+            }
+        }
+
+        /* TRANSIÇÃO ENTRE SLIDES */
+        .slide-divider {
+            height: 100px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            opacity: 0.2;
+        }
+
+        .slide-divider span {
+            width: 50px;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, #fff, transparent);
+        }
+
+        /* CITAÇÃO */
+        .quote {
+            font-style: italic;
+            font-size: 1.5rem;
+            max-width: 700px;
+            position: relative;
+            padding: 2rem;
+        }
+
+        .quote::before, .quote::after {
+            font-size: 4rem;
+            opacity: 0.2;
+            position: absolute;
+        }
+
+        .quote::before {
+            content: '"';
+            top: 0;
+            left: 0;
+        }
+
+        .quote::after {
+            content: '"';
+            bottom: -1rem;
+            right: 0;
+        }
+
+        /* COMPARTILHAR */
+        .share-section {
+            margin-top: 2rem;
+            padding: 1.5rem;
+            background: rgba(255,255,255,0.05);
+            border-radius: 12px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .share-section p {
+            font-size: 0.9rem;
+            opacity: 0.7;
+        }
+
+        .share-link {
+            background: rgba(255,255,255,0.1);
+            padding: 0.8rem 1.5rem;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            word-break: break-all;
+            max-width: 100%;
+        }
+
+        .copy-btn {
+            background: #00d4ff;
+            color: #000;
+            border: none;
+            padding: 0.6rem 1.5rem;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .copy-btn:hover {
+            background: #33ddff;
+            transform: scale(1.05);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- TELA DE ENTRADA -->
+    <div class="intro-screen" id="introScreen">
+        <h1>FILOSOFIA HACKEADA</h1>
+        <p>Você está pronto para despertar?</p>
+        <div class="enter-hint">[ Clique para entrar ]</div>
+    </div>
+
+    <!-- BARRA DE PROGRESSO -->
+    <div class="progress-bar" id="progressBar"></div>
+
+    <!-- NAVEGAÇÃO POR PONTOS -->
+    <div class="nav-dots" id="navDots"></div>
+
+    <!-- DICA DE SCROLL -->
+    <div class="scroll-hint" id="scrollHint">
+        <span>Role para baixo</span>
+        <div class="arrow"></div>
+    </div>
+
+    <!-- APRESENTAÇÃO PRINCIPAL -->
+    <div class="presentation" id="presentation">
+
+        <!-- SLIDE 1: A PERGUNTA INICIAL -->
+        <section class="slide" data-slide="1">
+            <h2>VOCÊ ACORDOU HOJE.</h2>
+            <h2 class="highlight-red">MAS SERÁ QUE ESTÁ ACORDADO?</h2>
+        </section>
+
+        <div class="slide-divider"><span></span></div>
+
+        <!-- SLIDE 2: O VÍDEO / LOOP -->
+        <section class="slide" data-slide="2">
+            <p style="margin-bottom: 1rem; opacity: 0.6;">Assista em silêncio.</p>
+            <div class="video-container">
+                <div class="video-placeholder">
+                    <div style="font-size: 3rem; margin-bottom: 1rem;">🔄</div>
+                    <h3 style="margin-bottom: 0.5rem;">O LOOP</h3>
+                    <p style="opacity: 0.5; font-size: 0.9rem;">Vídeo: pessoas repetindo rotinas automaticamente</p>
+                    <p style="opacity: 0.3; font-size: 0.8rem; margin-top: 1rem;">[Inserir vídeo aqui]</p>
+                </div>
+            </div>
+        </section>
+
+        <div class="slide-divider"><span></span></div>
+
+        <!-- SLIDE 3: ENQUETE PÓS-VÍDEO -->
+        <section class="slide" data-slide="3">
+            <h2>ESSE VÍDEO PODERIA SER <span class="highlight-yellow">SOBRE VOCÊ?</span></h2>
+            <div class="poll-container" id="pollVideo">
+                <div class="poll-option" data-value="sim" data-percent="78">
+                    <div class="bar"></div>
+                    <span>😰 Sim, me identifiquei</span>
+                    <span class="percentage">78%</span>
+                </div>
+                <div class="poll-option" data-value="talvez" data-percent="17">
+                    <div class="bar"></div>
+                    <span>🤔 Talvez, em alguns momentos</span>
+                    <span class="percentage">17%</span>
+                </div>
+                <div class="poll-option" data-value="nao" data-percent="5">
+                    <div class="bar"></div>
+                    <span>😎 Não, sou diferente</span>
+                    <span class="percentage">5%</span>
+                </div>
+            </div>
+            <p style="opacity: 0.5; font-size: 0.9rem; margin-top: 1rem;">Clique para votar</p>
+        </section>
+
+        <div class="slide-divider"><span></span></div>
+
+        <!-- SLIDE 4: A PERGUNTA QUE DÓI -->
+        <section class="slide" data-slide="4">
+            <h2>POR QUE VOCÊ ESTÁ AQUI?</h2>
+            <p style="opacity: 0.6; margin-bottom: 2rem;">Não nessa aula. Na escola. Na sua vida.</p>
+            <div class="poll-container" id="pollWhy">
+                <div class="poll-option" data-value="pais" data-percent="45">
+                    <div class="bar"></div>
+                    <span>👨‍👩‍👧 Meus pais mandaram</span>
+                    <span class="percentage">45%</span>
+                </div>
+                <div class="poll-option" data-value="futuro" data-percent="35">
+                    <div class="bar"></div>
+                    <span>🎓 Para ter um futuro</span>
+                    <span class="percentage">35%</span>
+                </div>
+                <div class="poll-option" data-value="obrigado" data-percent="15">
+                    <div class="bar"></div>
+                    <span>⚖️ Sou obrigado por lei</span>
+                    <span class="percentage">15%</span>
+                </div>
+                <div class="poll-option" data-value="escolhi" data-percent="5">
+                    <div class="bar"></div>
+                    <span>✨ Eu escolhi estar aqui</span>
+                    <span class="percentage">5%</span>
+                </div>
+            </div>
+        </section>
+
+        <div class="slide-divider"><span></span></div>
+
+        <!-- SLIDE 5: A PROVOCAÇÃO -->
+        <section class="slide" data-slide="5">
+            <h2>ESSA RESPOSTA FOI <span class="highlight-red">DECIDIDA POR VOCÊ</span></h2>
+            <h2>OU <span class="highlight-blue">POR OUTROS?</span></h2>
+            <p style="margin-top: 2rem; font-size: 1.3rem;">
+                E se você passar a vida inteira<br>
+                <strong>fazendo coisas que outros decidiram por você?</strong>
+            </p>
+        </section>
+
+        <div class="slide-divider"><span></span></div>
+
+        <!-- SLIDE 6: MEMENTO MORI -->
+        <section class="slide" data-slide="6">
+            <h2>VAMOS FAZER UMA CONTA</h2>
+            <p style="margin-bottom: 1rem;">Quantos anos você tem?</p>
+            <div class="weeks-counter">
+                <input type="number" id="ageInput" placeholder="Idade" min="10" max="100" value="15">
+                <button onclick="calculateWeeks()">CALCULAR</button>
+                <div id="weeksResult" style="display: none;">
+                    <div class="number" id="weeksNumber">0</div>
+                    <div class="label">SEMANAS<br><small style="opacity: 0.5;">é o que te resta (em média)</small></div>
+                </div>
+            </div>
+            <p id="weeksMessage" style="opacity: 0; transition: opacity 0.5s; margin-top: 1rem; color: #ff3333;"></p>
+        </section>
+
+        <div class="slide-divider"><span></span></div>
+
+        <!-- SLIDE 7: O IMPACTO -->
+        <section class="slide" data-slide="7">
+            <h2>QUANTAS DESSAS SEMANAS</h2>
+            <h2>VOCÊ VAI PASSAR <span class="highlight-red">NO AUTOMÁTICO?</span></h2>
+            <p class="quote">
+                Acordar, escola, celular, dormir.<br>
+                Acordar, escola, celular, dormir.<br>
+                Acordar, escola, celular, dormir...
+            </p>
+        </section>
+
+        <div class="slide-divider"><span></span></div>
+
+        <!-- SLIDE 8: O NOME DA COISA -->
+        <section class="slide" data-slide="8">
+            <p style="opacity: 0.6; margin-bottom: 1rem;">Isso que você está sentindo agora tem um nome:</p>
+            <h2 class="highlight-blue" style="font-size: clamp(3rem, 10vw, 7rem);">DESPERTAR</h2>
+            <h2 class="highlight-blue" style="font-size: clamp(3rem, 10vw, 7rem);">FILOSÓFICO</h2>
+            <p style="margin-top: 2rem; opacity: 0.8;">
+                É o momento em que você <strong>para de aceitar</strong><br>
+                e <strong>começa a perguntar.</strong>
+            </p>
+        </section>
+
+        <div class="slide-divider"><span></span></div>
+
+        <!-- SLIDE 9: O QUE É FILOSOFIA -->
+        <section class="slide" data-slide="9">
+            <h2>FILOSOFIA NÃO É</h2>
+            <h2 class="highlight-red">DECORAR FRASES DE GENTE MORTA</h2>
+            <div style="height: 3rem;"></div>
+            <h2>FILOSOFIA É</h2>
+            <h2 class="highlight-green">APRENDER A FAZER AS PERGUNTAS CERTAS</h2>
+        </section>
+
+        <div class="slide-divider"><span></span></div>
+
+        <!-- SLIDE 10: O SUPERPODER -->
+        <section class="slide" data-slide="10">
+            <p style="opacity: 0.6; margin-bottom: 1rem;">E fazer as perguntas certas é...</p>
+            <h2 class="highlight-yellow" style="font-size: clamp(3rem, 12vw, 8rem);">UM SUPERPODER</h2>
+            <div class="cards-grid" style="margin-top: 2rem;">
+                <div class="card" onclick="this.classList.toggle('expanded')">
+                    <div class="icon">🛡️</div>
+                    <h3>ANTI-MANIPULAÇÃO</h3>
+                    <p>Ninguém vai te enganar fácil</p>
+                    <div class="reveal-text">
+                        <p style="color: #00ff88;">Você vai enxergar as intenções por trás de propagandas, discursos políticos e fake news.</p>
+                    </div>
+                </div>
+                <div class="card" onclick="this.classList.toggle('expanded')">
+                    <div class="icon">🧠</div>
+                    <h3>CLAREZA MENTAL</h3>
+                    <p>Pensar com profundidade</p>
+                    <div class="reveal-text">
+                        <p style="color: #00ff88;">Enquanto outros reagem por impulso, você vai analisar, refletir e decidir com consciência.</p>
+                    </div>
+                </div>
+                <div class="card" onclick="this.classList.toggle('expanded')">
+                    <div class="icon">🎯</div>
+                    <h3>PROPÓSITO</h3>
+                    <p>Saber o que você quer</p>
+                    <div class="reveal-text">
+                        <p style="color: #00ff88;">Você vai construir seus próprios valores em vez de viver os valores que outros escolheram pra você.</p>
+                    </div>
+                </div>
+            </div>
+            <p style="opacity: 0.5; font-size: 0.9rem; margin-top: 1rem;">Clique nos cards para revelar</p>
+        </section>
+
+        <div class="slide-divider"><span></span></div>
+
+        <!-- SLIDE 11: HACKEAR A REALIDADE -->
+        <section class="slide" data-slide="11">
+            <h2>EXERCÍCIO:</h2>
+            <h2 class="highlight-blue">HACKEAR A REALIDADE</h2>
+            <p style="margin: 1.5rem 0; opacity: 0.8;">
+                Cada coisa que você vê todo dia tem uma<br>
+                <strong class="highlight-yellow">pergunta filosófica escondida.</strong>
+            </p>
+            <p style="opacity: 0.6;">Clique para descobrir as perguntas:</p>
+        </section>
+
+        <div class="slide-divider"><span></span></div>
+
+        <!-- SLIDE 12: PERGUNTAS ESCONDIDAS -->
+        <section class="slide" data-slide="12">
+            <div class="hidden-questions">
+                <div class="question-card" onclick="this.classList.toggle('flipped')">
+                    <div class="front">
+                        <div class="emoji">📱</div>
+                        <h4>Feed do Instagram</h4>
+                    </div>
+                    <div class="back">
+                        <p>Por que eu PRECISO que outros aprovem minha vida?</p>
+                    </div>
+                </div>
+                <div class="question-card" onclick="this.classList.toggle('flipped')">
+                    <div class="front">
+                        <div class="emoji">🛒</div>
+                        <h4>Propaganda de produto</h4>
+                    </div>
+                    <div class="back">
+                        <p>Comprar isso vai me fazer feliz ou só preencher um vazio?</p>
+                    </div>
+                </div>
+                <div class="question-card" onclick="this.classList.toggle('flipped')">
+                    <div class="front">
+                        <div class="emoji">📰</div>
+                        <h4>Notícia viral</h4>
+                    </div>
+                    <div class="back">
+                        <p>Isso é verdade ou só querem que eu sinta raiva/medo?</p>
+                    </div>
+                </div>
+                <div class="question-card" onclick="this.classList.toggle('flipped')">
+                    <div class="front">
+                        <div class="emoji">💬</div>
+                        <h4>Briga nos comentários</h4>
+                    </div>
+                    <div class="back">
+                        <p>Por que temos tanta certeza de que estamos certos?</p>
+                    </div>
+                </div>
+                <div class="question-card" onclick="this.classList.toggle('flipped')">
+                    <div class="front">
+                        <div class="emoji">✨</div>
+                        <h4>Vida "perfeita" de influencer</h4>
+                    </div>
+                    <div class="back">
+                        <p>O que é real? O que é encenação?</p>
+                    </div>
+                </div>
+                <div class="question-card" onclick="this.classList.toggle('flipped')">
+                    <div class="front">
+                        <div class="emoji">🎮</div>
+                        <h4>Horas jogando/scrollando</h4>
+                    </div>
+                    <div class="back">
+                        <p>Estou me divertindo ou fugindo de algo?</p>
+                    </div>
+                </div>
+            </div>
+            <p style="opacity: 0.5; font-size: 0.9rem; margin-top: 1rem;">Clique nos cards para revelar as perguntas</p>
+        </section>
+
+        <div class="slide-divider"><span></span></div>
+
+        <!-- SLIDE 13: O PACTO -->
+        <section class="slide" data-slide="13">
+            <h2>O PACTO</h2>
+            <p style="opacity: 0.7; margin-bottom: 2rem;">Antes de continuar, você precisa saber:</p>
+            <div class="pact-container">
+                <div class="pact-section nao">
+                    <h3>ESSA MATÉRIA NÃO VAI:</h3>
+                    <ul id="pactNao">
+                        <li>Te dar respostas prontas</li>
+                        <li>Dizer no que você deve acreditar</li>
+                        <li>Ser fácil ou confortável</li>
+                        <li>Te deixar do mesmo jeito que entrou</li>
+                    </ul>
+                </div>
+                <div class="pact-section sim">
+                    <h3>ESSA MATÉRIA VAI:</h3>
+                    <ul id="pactSim">
+                        <li>Te ensinar a pensar por conta própria</li>
+                        <li>Te tornar impossível de manipular</li>
+                        <li>Bagunçar sua cabeça (de um jeito bom)</li>
+                        <li>Te dar ferramentas pra vida inteira</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <div class="slide-divider"><span></span></div>
+
+        <!-- SLIDE 14: A ESCOLHA -->
+        <section class="slide" data-slide="14">
+            <h2>FILOSOFIA É UMA <span class="highlight-yellow">ESCOLHA</span></h2>
+            <p style="font-size: 1.3rem; margin: 2rem 0; max-width: 700px;">
+                Você pode passar esse ano fingindo que presta atenção,<br>
+                decorando o mínimo pra prova,<br>
+                e continuar no automático.
+            </p>
+            <p style="font-size: 1.3rem; max-width: 700px;">
+                <strong>OU</strong><br><br>
+                Você pode <span class="highlight-green">acordar de verdade.</span>
+            </p>
+        </section>
+
+        <div class="slide-divider"><span></span></div>
+
+        <!-- SLIDE 15: A MISSÃO -->
+        <section class="slide" data-slide="15">
+            <h2 class="highlight-blue">SUA MISSÃO</h2>
+            <h3 style="opacity: 0.7; margin-bottom: 2rem;">Até a próxima aula:</h3>
+            <div class="mission-box">
+                <h3>🔍 OBSERVE</h3>
+                <p>
+                    Preste atenção em <strong>quantas vezes por dia</strong> você faz algo no automático, 
+                    sem pensar no porquê.
+                </p>
+                <p style="margin-top: 1.5rem; opacity: 0.7;">
+                    Pode ser: pegar o celular, responder de um jeito, concordar com algo, 
+                    sentir vontade de comprar, ficar com raiva de uma notícia...
+                </p>
+            </div>
+        </section>
+
+        <div class="slide-divider"><span></span></div>
+
+        <!-- SLIDE 16: CLIFFHANGER -->
+        <section class="slide" data-slide="16">
+            <p style="opacity: 0.6; margin-bottom: 1rem;">Na próxima aula:</p>
+            <h2>E SE TUDO QUE VOCÊ VÊ</h2>
+            <h2 class="highlight-red" style="font-size: clamp(3rem, 12vw, 8rem);">FOR MENTIRA?</h2>
+            <p style="margin-top: 2rem; opacity: 0.7;">
+                Vamos conhecer um cara que imaginou que<br>
+                <strong>a realidade inteira poderia ser uma ilusão.</strong>
+            </p>
+            <p style="margin-top: 1rem; opacity: 0.5; font-size: 0.9rem;">
+                (Spoiler: essa ideia inspirou Matrix)
+            </p>
+        </section>
+
+        <div class="slide-divider"><span></span></div>
+
+        <!-- SLIDE 17: FECHAMENTO -->
+        <section class="slide" data-slide="17">
+            <h2>BEM-VINDOS À</h2>
+            <h2 class="highlight-yellow" style="font-size: clamp(3rem, 12vw, 8rem);">FILOSOFIA</h2>
+            <p class="quote" style="margin-top: 2rem;">
+                "O começo de toda sabedoria é admitir que não sabemos nada."
+            </p>
+            <p style="opacity: 0.5; margin-top: 1rem;">— Você, daqui a pouco (se tudo der certo)</p>
+        </section>
+
+        <div class="slide-divider"><span></span></div>
+
+        <!-- SLIDE 18: FINAL -->
+        <section class="slide" data-slide="18">
+            <h2 class="highlight-green">O RESTO É COM VOCÊS.</h2>
+            <button class="final-button" onclick="restartPresentation()">
+                RECOMEÇAR
+            </button>
+            <div class="share-section">
+                <p>Compartilhe com sua turma:</p>
+                <div class="share-link" id="shareLink">
+                    [Link será gerado após hospedagem]
+                </div>
+                <button class="copy-btn" onclick="copyLink()">COPIAR LINK</button>
+            </div>
+            <p style="opacity: 0.3; margin-top: 3rem; font-size: 0.8rem;">
+                FILOSOFIA HACKEADA — Prof. Edson<br>
+                Desenvolvido com 🧠 e ☕
+            </p>
+        </section>
+
+    </div>
+
+    <script>
+        // VARIÁVEIS GLOBAIS
+        let currentSlide = 0;
+        let totalSlides = 0;
+        let slides = [];
+        let isPresenting = false;
+
+        // INICIALIZAÇÃO
+        document.addEventListener('DOMContentLoaded', function() {
+            slides = document.querySelectorAll('.slide');
+            totalSlides = slides.length;
+            
+            // Criar navegação por pontos
+            createNavDots();
+            
+            // Configurar entrada
+            document.getElementById('introScreen').addEventListener('click', startPresentation);
+            
+            // Configurar scroll
+            window.addEventListener('scroll', handleScroll);
+            
+            // Configurar teclas
+            document.addEventListener('keydown', handleKeyboard);
+        });
+
+        // INICIAR APRESENTAÇÃO
+        function startPresentation() {
+            document.getElementById('introScreen').classList.add('hidden');
+            document.getElementById('presentation').classList.add('active');
+            isPresenting = true;
+            
+            // Mostrar primeiro slide
+            setTimeout(() => {
+                checkVisibleSlides();
+            }, 500);
+        }
+
+        // CRIAR NAVEGAÇÃO POR PONTOS
+        function createNavDots() {
+            const navDots = document.getElementById('navDots');
+            for (let i = 0; i < totalSlides; i++) {
+                const dot = document.createElement('div');
+                dot.className = 'nav-dot';
+                dot.addEventListener('click', () => scrollToSlide(i));
+                navDots.appendChild(dot);
+            }
+        }
+
+        // SCROLL PARA SLIDE
+        function scrollToSlide(index) {
+            slides[index].scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // HANDLE SCROLL
+        function handleScroll() {
+            if (!isPresenting) return;
+            
+            checkVisibleSlides();
+            updateProgressBar();
+            updateNavDots();
+            updateScrollHint();
+        }
+
+        // VERIFICAR SLIDES VISÍVEIS
+        function checkVisibleSlides() {
+            slides.forEach((slide, index) => {
+                const rect = slide.getBoundingClientRect();
+                const isVisible = rect.top < window.innerHeight * 0.75 && rect.bottom > 0;
+                
+                if (isVisible) {
+                    slide.classList.add('visible');
+                    if (index === 12) { // Slide do pacto
+                        animatePactItems();
+                    }
+                }
+            });
+        }
+
+        // ATUALIZAR BARRA DE PROGRESSO
+        function updateProgressBar() {
+            const scrollTop = window.scrollY;
+            const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+            const progress = (scrollTop / docHeight) * 100;
+            document.getElementById('progressBar').style.width = progress + '%';
+        }
+
+        // ATUALIZAR NAVEGAÇÃO
+        function updateNavDots() {
+            const dots = document.querySelectorAll('.nav-dot');
+            let activeIndex = 0;
+            
+            slides.forEach((slide, index) => {
+                const rect = slide.getBoundingClientRect();
+                if (rect.top < window.innerHeight / 2) {
+                    activeIndex = index;
+                }
+            });
+            
+            dots.forEach((dot, index) => {
+                dot.classList.toggle('active', index === activeIndex);
+            });
+            
+            currentSlide = activeIndex;
+        }
+
+        // ATUALIZAR DICA DE SCROLL
+        function updateScrollHint() {
+            const scrollHint = document.getElementById('scrollHint');
+            const scrollTop = window.scrollY;
+            
+            if (scrollTop > 100) {
+                scrollHint.style.opacity = '0';
+            } else {
+                scrollHint.style.opacity = '0.5';
+            }
+        }
+
+        // TECLADO
+        function handleKeyboard(e) {
+            if (!isPresenting) {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    startPresentation();
+                }
+                return;
+            }
+            
+            if (e.key === 'ArrowDown' || e.key === ' ') {
+                e.preventDefault();
+                if (currentSlide < totalSlides - 1) {
+                    scrollToSlide(currentSlide + 1);
+                }
+            } else if (e.key === 'ArrowUp') {
+                e.preventDefault();
+                if (currentSlide > 0) {
+                    scrollToSlide(currentSlide - 1);
+                }
+            }
+        }
+
+        // CALCULAR SEMANAS
+        function calculateWeeks() {
+            const age = parseInt(document.getElementById('ageInput').value);
+            if (isNaN(age) || age < 10 || age > 100) {
+                alert('Digite uma idade válida (10-100)');
+                return;
+            }
+            
+            const lifeExpectancy = 75; // Expectativa média
+            const weeksRemaining = (lifeExpectancy - age) * 52;
+            
+            const weeksResult = document.getElementById('weeksResult');
+            const weeksNumber = document.getElementById('weeksNumber');
+            const weeksMessage = document.getElementById('weeksMessage');
+            
+            weeksResult.style.display = 'block';
+            
+            // Animação do contador
+            let current = 0;
+            const increment = Math.ceil(weeksRemaining / 50);
+            const counter = setInterval(() => {
+                current += increment;
+                if (current >= weeksRemaining) {
+                    current = weeksRemaining;
+                    clearInterval(counter);
+                    
+                    // Mostrar mensagem
+                    weeksMessage.textContent = 'Parece muito? Cada uma que passa, não volta.';
+                    weeksMessage.style.opacity = '1';
+                }
+                weeksNumber.textContent = current.toLocaleString();
+            }, 30);
+        }
+
+        // ENQUETE
+        document.querySelectorAll('.poll-option').forEach(option => {
+            option.addEventListener('click', function() {
+                const container = this.parentElement;
+                const options = container.querySelectorAll('.poll-option');
+                
+                // Se já votou, não fazer nada
+                if (container.classList.contains('voted')) return;
+                
+                // Marcar como votado
+                container.classList.add('voted');
+                this.classList.add('selected');
+                
+                // Revelar resultados
+                options.forEach(opt => {
+                    const percent = opt.dataset.percent;
+                    opt.querySelector('.bar').style.width = percent + '%';
+                    opt.classList.add('revealed');
+                });
+            });
+        });
+
+        // ANIMAR ITENS DO PACTO
+        let pactAnimated = false;
+        function animatePactItems() {
+            if (pactAnimated) return;
+            pactAnimated = true;
+            
+            const naoItems = document.querySelectorAll('#pactNao li');
+            const simItems = document.querySelectorAll('#pactSim li');
+            
+            naoItems.forEach((item, index) => {
+                setTimeout(() => {
+                    item.classList.add('visible');
+                }, index * 300);
+            });
+            
+            simItems.forEach((item, index) => {
+                setTimeout(() => {
+                    item.classList.add('visible');
+                }, (naoItems.length * 300) + 500 + (index * 300));
+            });
+        }
+
+        // RECOMEÇAR
+        function restartPresentation() {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            
+            // Reset estados
+            document.querySelectorAll('.poll-option').forEach(opt => {
+                opt.classList.remove('selected', 'revealed');
+                opt.querySelector('.bar').style.width = '0';
+            });
+            
+            document.querySelectorAll('.poll-container').forEach(container => {
+                container.classList.remove('voted');
+            });
+            
+            document.querySelectorAll('.card').forEach(card => {
+                card.classList.remove('expanded');
+            });
+            
+            document.querySelectorAll('.question-card').forEach(card => {
+                card.classList.remove('flipped');
+            });
+            
+            document.querySelectorAll('#pactNao li, #pactSim li').forEach(item => {
+                item.classList.remove('visible');
+            });
+            
+            pactAnimated = false;
+            
+            document.getElementById('weeksResult').style.display = 'none';
+            document.getElementById('weeksMessage').style.opacity = '0';
+        }
+
+        // COPIAR LINK
+        function copyLink() {
+            const link = window.location.href;
+            navigator.clipboard.writeText(link).then(() => {
+                const btn = document.querySelector('.copy-btn');
+                btn.textContent = 'COPIADO! ✓';
+                setTimeout(() => {
+                    btn.textContent = 'COPIAR LINK';
+                }, 2000);
+            });
+        }
+
+        // Atualizar link de compartilhamento
+        window.addEventListener('load', function() {
+            document.getElementById('shareLink').textContent = window.location.href;
+        });
+    </script>
+
+</body>
+</html>
